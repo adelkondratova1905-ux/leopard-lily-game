@@ -35,12 +35,13 @@ button{font:inherit}
 .person{position:relative;width:clamp(120px,17vw,160px);height:clamp(190px,29vw,245px);transform-origin:bottom center;transition:transform .7s}
 .hair{position:absolute;z-index:2;top:1%;left:16%;width:68%;height:38%;border-radius:48% 48% 35% 35%;background:#a77b51}
 .sasha .hair:after{content:"";position:absolute;inset:-3px 0 45%;border-radius:50% 50% 25% 25%;background:#b88b60;clip-path:polygon(0 50%,10% 12%,26% 25%,40% 0,55% 25%,70% 5%,100% 40%,95% 100%,0 100%)}
-.lera .hair{left:8%;width:84%;height:65%;border-radius:48% 48% 34% 34%;background:linear-gradient(90deg,#9d7042,#e0bd85 38%,#b58a54 72%,#d6b17c);box-shadow:-12px 58px 0 -3px #c29a65,12px 58px 0 -3px #b58a54}
-.face{position:absolute;z-index:3;top:8%;left:24%;width:53%;height:34%;border-radius:46% 46% 48% 48%;background:#f1c6a5;box-shadow:inset 0 -7px 0 #d99f86}.lera .face{top:9%;left:25%;width:51%}
-.eye{position:absolute;top:43%;width:5px;height:7px;border-radius:50%;background:#49343b}.eye:first-child{left:25%}.eye:nth-child(2){right:25%}
+.lera .hair{z-index:1;left:7%;top:-2%;width:86%;height:78%;border-radius:48% 48% 38% 38%;background:linear-gradient(90deg,#9d7042 0,#d1ac74 24%,#e1c08a 50%,#b78952 78%,#9d7042 100%);box-shadow:-10px 48px 0 -4px #c39a64,10px 48px 0 -4px #b58a54}
+.lera .hair:after{content:"";position:absolute;left:22%;top:-5%;width:56%;height:34%;border-radius:50% 50% 20% 20%;background:linear-gradient(135deg,#efd7a4,#bb9058 70%);clip-path:polygon(0 40%,12% 12%,28% 28%,43% 2%,58% 27%,74% 5%,100% 38%,93% 100%,0 100%)}
+.face{position:absolute;z-index:3;top:8%;left:24%;width:53%;height:34%;border-radius:46% 46% 48% 48%;background:#f1c6a5;box-shadow:inset 0 -7px 0 #d99f86}.lera .face{z-index:4;top:9%;left:25%;width:51%}
+.eye{position:absolute;z-index:5;top:43%;width:6px;height:7px;border:1px solid #4b7e96;border-radius:50%;background:#69b7e6;box-shadow:inset 1px 0 0 #d9f4ff}.eye:first-child{left:25%}.eye:nth-child(2){right:25%}
 .mouth{position:absolute;top:68%;left:40%;width:20%;height:7px;border-bottom:2px solid #a34f60;border-radius:50%}
 .glasses{position:absolute;z-index:4;top:36%;left:14%;width:72%;height:18%;border:2px solid #6d6268;border-radius:10px}
-.torso{position:absolute;bottom:0;left:8%;width:84%;height:60%;border-radius:35% 35% 10% 10%;background:#29242d}.lera .torso{left:10%;width:80%;height:51%;background:#aa5573}
+.torso{position:absolute;z-index:3;bottom:0;left:8%;width:84%;height:60%;border-radius:35% 35% 10% 10%;background:#29242d}.lera .torso{z-index:3;left:11%;width:78%;height:57%;border-radius:30% 30% 12% 12%;background:linear-gradient(90deg,#9f4e69,#bd6883 50%,#984761)}
 .arm{position:absolute;z-index:4;top:48%;width:16%;height:36%;border-radius:18px;background:#efc0a1;transform-origin:top}.arm.left{left:5%;transform:rotate(10deg)}.arm.right{right:5%;transform:rotate(-10deg)}
 .burger{position:absolute;z-index:8;top:52%;left:50%;font-size:36px;opacity:0;transform:translate(-50%,-50%);transition:.5s}
 .scene.feed .sasha{transform:translateX(15px) rotate(3deg)}.scene.feed .lera{transform:translateX(-8px)}.scene.feed .burger{opacity:1;left:58%;animation:offer 1.4s infinite alternate}
