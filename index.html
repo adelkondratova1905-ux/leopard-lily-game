@@ -27,6 +27,12 @@ button{font:inherit}
 .scene.place-square{background:linear-gradient(#efb2ab 0%,#f4d6bd 48%,#b7898e 49%,#67516b 100%)}
 .scene.place-market{background:linear-gradient(#f7c39e 0%,#ffe2b7 48%,#b77a65 49%,#62404a 100%)}
 .scene.place-finale{background:linear-gradient(#302d59 0%,#65527c 48%,#85627c 49%,#392d4b 100%)}
+.scene::before{content:var(--place-art,"");position:absolute;z-index:1;top:10%;left:50%;transform:translateX(-50%);font-size:clamp(64px,12vw,126px);line-height:1;text-shadow:0 10px 24px #29182b55;filter:drop-shadow(0 2px 2px #fff6);transition:opacity .4s}
+.scene.place-street{--place-art:"🏘️"}.scene.place-cafe{--place-art:"☕"}.scene.place-river{--place-art:"🚤"}
+.scene.place-garden{--place-art:"🌹"}.scene.place-louvre{--place-art:"🔺"}.scene.place-bridge{--place-art:"🌉"}
+.scene.place-market{--place-art:"🍰"}.scene.place-square{--place-art:"🎠"}.scene.place-finale{--place-art:"✨"}
+.scene:not(.place-trocadero):not(.place-square):not(.place-finale) .tower{display:none}
+.scene.place-river .sun,.scene.place-bridge .sun,.scene.place-finale .sun{background:#fff0c9;box-shadow:0 0 45px 15px #fff1c977}
 .scene.place-river .path{left:0;width:100%;height:25%;clip-path:none;background:repeating-linear-gradient(176deg,#7295a0 0 11px,#a4bac0 12px 14px,#648692 15px 26px)}
 .scene.place-cafe .tower,.scene.place-river .tower,.scene.place-garden .tower,.scene.place-louvre .tower,.scene.place-market .tower{opacity:.34;transform:translateX(-50%) scale(.78);transform-origin:bottom}
 .scene.place-cafe .bench{right:50%;bottom:22%;width:100px;height:58px;transform:translateX(50%);border-radius:48% 48% 8px 8px;background:#a65b58}
@@ -86,7 +92,7 @@ button{font:inherit}
 <main class="game">
   <header class="topbar">
     <div class="brand">Саша ❤️ Лера <small>МАЛЕНЬКАЯ ИСТОРИЯ В БОЛЬШОМ ПАРИЖЕ</small></div>
-    <div class="top-actions"><button class="pill" id="dayNight" type="button">🌙 Ночь</button></div>
+    <div class="top-actions"><button class="pill" id="roleButton" type="button" aria-label="Сменить персонажа">🎮 Играю за Сашу</button><button class="pill" id="dayNight" type="button">🌙 Ночь</button></div>
   </header>
   <div class="progress"><span id="progressBar"></span></div>
   <section class="scene" id="scene" aria-label="Анимированная сцена Парижа">
@@ -153,17 +159,20 @@ const responses={
 const $=id=>document.getElementById(id);
 let chapter=0,locked=false,night=false;
 const placeClasses=["place-trocadero","place-street","place-cafe","place-river","place-garden","place-louvre","place-bridge","place-market","place-square","place-finale"];
+let role="sasha";
+const leraChoices={smile:"Улыбнуться Саше 😊",compliment:"Сказать Саше комплимент 🌷",bookshop:"Зайти в книжную лавку 📚",photo:"Предложить общее фото 📸",feed:"Предложить поделиться 🍔",share:"Отдать Саше половину 💛",boats:"Выбрать кораблик для прогулки 🚤",wish:"Загадать желание вместе ✨",rose:"Подарить Саше цветок 🌹",bench:"Позвать Сашу отдохнуть 🌿",pyramid:"Сфотографировать пирамиду 🔺",painting:"Придумать историю картины 🖼️",dance:"Позвать Сашу танцевать 🎶",togetherWish:"Загадать общее желание 💫",strawberry:"Выбрать клубничный десерт 🍓",eclairs:"Взять эклеры на двоих 🍮",hug:"Обнять Сашу 💗",stars:"Полюбоваться огнями вместе 🌙",romantic:"Поцеловать Сашу 💋",walkEnd:"Продолжить прогулку 🌙"};
+const leraResponses={smile:"Я улыбаюсь Саше, и его волнение сразу проходит. Парижский вечер начинается.",compliment:"Я говорю Саше, как ему идёт эта улыбка. Теперь он смущён, а я смеюсь.",bookshop:"Я нахожу в лавке открытку с видом Парижа. Саша покупает её, чтобы сохранить наше воспоминание.",photo:"Я прошу Сашу сделать совместное фото. Мы смеёмся, пытаясь поймать в кадр всю башню.",feed:"Я предлагаю Саше попробовать чикенбургер первым. Он откусывает кусочек и одобрительно кивает.",share:"Я делю чикенбургер пополам и отдаю Саше самую хрустящую часть.",boats:"Я выбираю кораблик и придумываю, что мы отправляемся в маленькое приключение по Сене.",wish:"Я загадываю желание у воды и прошу Сашу загадать своё рядом со мной.",rose:"Я дарю Саше маленькую розу. Он улыбается и бережно принимает её.",bench:"Я зову Сашу присесть со мной в саду. Мы делимся впечатлениями и никуда не торопимся.",pyramid:"Я фотографирую стеклянную пирамиду, а Саша помогает поймать красивое отражение огней.",painting:"Я придумываю смешную историю о героях картины. Саша добавляет неожиданный поворот.",dance:"Я первой протягиваю Саше руку и зову его танцевать под музыку уличного музыканта.",togetherWish:"Я предлагаю загадать одно желание на двоих и снова приехать в Париж.",strawberry:"Я выбираю клубничное пирожное и делюсь им с Сашей. Оно напоминает мне о лете.",eclairs:"Мы с Сашей пробуем эклеры с разными вкусами и выбираем любимый.",hug:"Я крепко обнимаю Сашу. Розовые лепестки кружатся вокруг нас.",stars:"Я предлагаю Саше остановиться и вместе посмотреть на огни ночного Парижа.",romantic:"Я целую Сашу под огнями башни. Этот вечер становится моим любимым воспоминанием.",walkEnd:"Я беру Сашу за руку, и мы продолжаем прогулку по вечернему Парижу."};
 function decorate(){
  for(let i=0;i<48;i++){const s=document.createElement("span");s.className="star";s.textContent=i%3===0?"✦":"·";s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*48}%;font-size:${8+Math.random()*13}px;animation-delay:${Math.random()*2}s`;$("stars").append(s)}
  for(let i=0;i<24;i++){const p=document.createElement("span");p.className="petal";p.style.cssText=`left:${Math.random()*100}%;animation-duration:${7+Math.random()*9}s;animation-delay:${-Math.random()*14}s;opacity:${.45+Math.random()*.5}`;$("petals").append(p)}
 }
 function mood(name){$("scene").classList.remove("feed","hug","kiss");if(["feed","hug","kiss"].includes(name))$("scene").classList.add(name)}
 function render(){
- const c=chapters[chapter];locked=false;$("chapterTitle").textContent=c.title;$("storyText").textContent=c.story;$("caption").textContent=c.caption;$("locationTag").textContent=c.placeName;$("chapterCount").textContent=`Глава ${chapter+1} из ${chapters.length}`;$("progressBar").style.width=`${chapter/(chapters.length-1)*100}%`;$("scene").classList.remove(...placeClasses);$("scene").classList.add(c.place);mood("idle");$("actions").replaceChildren();
- c.choices.forEach(([label,action])=>{const b=document.createElement("button");b.className="choice";b.type="button";b.textContent=label;b.addEventListener("click",()=>choose(action));$("actions").append(b)});
+ const c=chapters[chapter];locked=false;$("chapterTitle").textContent=c.title;$("storyText").textContent=role==="lera"?"Сегодня ты смотришь на этот вечер глазами Леры. Выбери, как она поступит дальше.\n\n"+c.story:c.story;$("caption").textContent=c.caption;$("locationTag").textContent=c.placeName;$("chapterCount").textContent=`Глава ${chapter+1} из ${chapters.length}`;$("progressBar").style.width=`${chapter/(chapters.length-1)*100}%`;$("scene").classList.remove(...placeClasses);$("scene").classList.add(c.place);mood("idle");$("roleButton").textContent=role==="sasha"?"🎮 Играю за Сашу":"🎮 Играю за Леру";$("actions").replaceChildren();
+ c.choices.forEach(([label,action])=>{const b=document.createElement("button");b.className="choice";b.type="button";b.textContent=role==="lera"?(leraChoices[action]||label):label;b.addEventListener("click",()=>choose(action));$("actions").append(b)});
 }
 function choose(action){
- if(locked)return;const response=responses[action];if(!response)return;locked=true;$("storyText").textContent=response[0];mood(response[1]);
+ if(locked)return;const response=responses[action];if(!response)return;locked=true;$("storyText").textContent=role==="lera"?leraResponses[action]:response[0];mood(response[1]);
  const captions={feed:"🍔 Чикенбургер — вкусный сюрприз от Саши!",share:"🍔 Чикенбургер на двоих 💛",hug:"💗 Тёплые объятия под розовыми лепестками",romantic:"Саша ❤️ Лера — романтика Парижа",walkEnd:"Держась за руки, навстречу новым приключениям 🌙"};if(captions[action])$("caption").textContent=captions[action];
  $("actions").replaceChildren();
  const next=document.createElement("button");next.className="choice";next.type="button";next.textContent=chapter===chapters.length-1?"Посмотреть финал ✨":"Продолжить историю →";next.addEventListener("click",()=>chapter===chapters.length-1?ending(action):(chapter++,render()));$("actions").append(next);
@@ -172,6 +181,7 @@ function choose(action){
 function ending(action){const romantic=action==="romantic";$("modalEmoji").textContent=romantic?"💗":"🌙";$("modalTitle").textContent=romantic?"Романтический финал!":"Вечерняя прогулка";$("modalText").textContent=romantic?"Саша и Лера провели чудесный вечер в Париже. Они будут вспоминать огни Эйфелевой башни, вкусный чикенбургер и этот нежный момент. Конец… или начало новой истории?":"Саша и Лера гуляют по вечернему Парижу, держатся за руки и строят планы на новые приключения. Их история продолжается!";$("modal").classList.add("show")}
 function restart(){$("modal").classList.remove("show");chapter=0;night=false;$("scene").classList.remove("night");$("dayNight").textContent="🌙 Ночь";render()}
 $("dayNight").addEventListener("click",()=>{night=!night;$("scene").classList.toggle("night",night);$("dayNight").textContent=night?"☀️ День":"🌙 Ночь"});
+$("roleButton").addEventListener("click",()=>{role=role==="sasha"?"lera":"sasha";render()});
 $("modalButton").addEventListener("click",restart);decorate();render();
 </script>
 </body>
