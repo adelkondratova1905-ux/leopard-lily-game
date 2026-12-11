@@ -1,252 +1,142 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Лилия — ботаническая лаборатория Тосканы</title>
-  <style>
-    :root { --ink:#f8edcf; --muted:#c9ba96; --gold:#ddb96f; --panel:#2a211f; }
-    * { box-sizing:border-box; }
-    body {
-      margin:0; min-height:100vh; color:var(--ink); font-family:Georgia,"Times New Roman",serif;
-      background:radial-gradient(ellipse at 50% 0,#76503d 0,#392720 48%,#171314 100%);
-      display:grid; place-items:center; padding:18px;
-    }
-    button,input { font:inherit; }
-    .app {
-      width:min(1220px,100%); border:1px solid rgba(220,183,111,.48); border-radius:22px;
-      overflow:hidden; background:linear-gradient(135deg,#30231f,#1b1918);
-      box-shadow:0 24px 80px rgba(7,6,6,.75);
-    }
-    header {
-      min-height:88px; display:flex; align-items:center; justify-content:space-between; gap:20px;
-      padding:18px 28px; border-bottom:1px solid rgba(184,148,86,.28);
-    }
-    .eyebrow { color:var(--gold); font:11px Arial,sans-serif; letter-spacing:3px; text-transform:uppercase; }
-    h1 { margin:5px 0 0; font-size:clamp(24px,3vw,34px); font-weight:normal; }
-    .header-note { color:var(--muted); text-align:right; font:11px/1.6 Arial,sans-serif; letter-spacing:.8px; }
-    main { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(310px,.85fr); }
-    .stage { min-height:610px; padding:20px; border-right:1px solid rgba(184,148,86,.28); }
-    .stage-top { display:flex; justify-content:space-between; align-items:center; margin:0 4px 10px; }
-    .stage-label,.level { font:11px Arial,sans-serif; letter-spacing:2px; color:var(--gold); }
-    .level { border:1px solid rgba(166,138,92,.4); border-radius:20px; padding:7px 11px; }
-    .scene {
-      height:510px; position:relative; overflow:hidden; border:1px solid rgba(213,180,119,.38);
-      border-radius:15px; background:linear-gradient(180deg,#493044,#9c5b58 43%,#dda268 68%,#413029);
-    }
-    .scene::before {
-      content:""; position:absolute; inset:0;
-      background:radial-gradient(circle at 50% 32%,rgba(255,213,138,.44),transparent 34%),linear-gradient(0deg,#171412aa,transparent 55%);
-    }
-    .sun { position:absolute; width:135px; height:135px; border-radius:50%; left:50%; top:22%; transform:translate(-50%,-50%);
-      background:linear-gradient(#ffe69a,#f49a69); box-shadow:0 0 65px rgba(255,207,136,.47); }
-    .horizon { position:absolute; inset:auto 0 0; height:36%; background:linear-gradient(#78544f,#29282a); }
-    .horizon::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(0deg,transparent 0 17px,rgba(242,192,138,.13) 18px 19px); }
-    .arch { position:absolute; inset:0; border:17px solid #573323; border-bottom:0; border-radius:48% 48% 0 0/42% 42% 0 0;
-      box-shadow:inset 0 0 0 5px #a36a48,0 0 0 5px #281811; }
-    #flower { position:absolute; z-index:2; width:min(78%,510px); height:92%; left:50%; bottom:0; transform:translateX(-50%); overflow:visible; }
-    .petal { transform-box:view-box; transform-origin:400px 390px; transition:transform .12s linear,opacity .2s; }
-    .petal-shape { stroke:#a45e20; stroke-width:1.5; stroke-linejoin:round; }
-    .petal-vein { fill:none; stroke:#a65d1e; stroke-width:2; opacity:.5; }
-    .spots { fill:#4a210e; opacity:.8; }
-    .stamen-line { fill:none; stroke:#dde087; stroke-width:3.3; stroke-linecap:round; }
-    .anther { fill:#8c3c16; stroke:#e6a64c; stroke-width:1; }
-    .pistil { stroke:#d6df8a; stroke-width:4; stroke-linecap:round; fill:none; }
-    .pistil-tip { fill:#c5d16b; stroke:#71833b; stroke-width:1.5; }
-    .stem { stroke:#506a31; stroke-width:11; fill:none; stroke-linecap:round; }
-    .leaf { fill:#536d32; stroke:#263d20; stroke-width:2; }
-    .scene-caption { position:absolute; z-index:3; bottom:13px; left:16px; right:16px; display:flex; justify-content:space-between;
-      font:10px Arial,sans-serif; letter-spacing:1.4px; color:#f8e6c6; text-shadow:0 1px 5px #000; }
-    .panel { padding:25px; }
-    .panel h2 { font-size:25px; font-weight:normal; margin:5px 0 8px; }
-    .intro { font:13px/1.65 Arial,sans-serif; color:var(--muted); margin:0 0 19px; }
-    .progress-row { display:flex; justify-content:space-between; align-items:end; margin-bottom:8px; }
-    .control-title { display:flex; justify-content:space-between; align-items:center; font:11px Arial,sans-serif;
-      letter-spacing:1.5px; color:var(--gold); margin-bottom:10px; }
-    .percent { font-size:36px; color:#f0d79c; font-variant-numeric:tabular-nums; }
-    .progress-track { height:5px; background:#57473a; border-radius:8px; overflow:hidden; margin-bottom:20px; }
-    .progress-fill { height:100%; width:0; background:linear-gradient(90deg,#8e663b,#f0d79c); transition:width .12s; }
-    input[type=range] { width:100%; accent-color:#d6b16c; cursor:pointer; margin:4px 0 3px; }
-    .range-ends { display:flex; justify-content:space-between; font:10px Arial,sans-serif; color:#a99b80; }
-    .actions { display:flex; gap:8px; margin:17px 0 21px; }
-    .btn { border:1px solid #b48d55; background:#65452e; color:#fff0d1; border-radius:20px; padding:9px 13px;
-      font:11px Arial,sans-serif; cursor:pointer; transition:.2s; }
-    .btn:hover { background:#87613c; } .btn.secondary { background:transparent; border-color:#76614a; color:#d6c5a5; }
-    .phase-card { border:1px solid rgba(184,148,86,.35); border-radius:14px; padding:17px;
-      background:linear-gradient(145deg,rgba(73,53,43,.7),rgba(36,29,28,.75)); }
-    .phase-kicker { font:10px Arial,sans-serif; letter-spacing:2px; color:var(--gold); }
-    .phase-card h3 { font-size:21px; font-weight:normal; margin:7px 0 9px; }
-    .phase-card p { font:12px/1.65 Arial,sans-serif; color:#ddcfb3; margin:0; }
-    .phase-facts { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:14px; }
-    .fact { padding:10px; background:#17161566; border-radius:9px; }
-    .fact b { display:block; color:#f0d79c; font:10px Arial,sans-serif; letter-spacing:1px; margin-bottom:5px; }
-    .fact span { font:11px/1.45 Arial,sans-serif; color:#cfc1a6; }
-    .phase-nav { display:flex; gap:6px; margin-top:14px; }
-    .phase-dot { flex:1; height:5px; border:0; border-radius:8px; background:#635343; cursor:pointer; padding:0; }
-    .phase-dot.active { background:#e2bf7b; }
-    .journal { margin-top:17px; padding-top:14px; border-top:1px solid rgba(184,148,86,.28); }
-    .journal-title { font:10px Arial,sans-serif; letter-spacing:1.6px; color:var(--gold); margin-bottom:8px; }
-    .journal-text { font:11px/1.55 Arial,sans-serif; color:#b9ad97; min-height:34px; }
-    footer { padding:13px 25px; border-top:1px solid rgba(184,148,86,.28); display:flex; justify-content:space-between;
-      color:#9f927c; font:10px Arial,sans-serif; letter-spacing:.7px; }
-    @media(max-width:800px) {
-      body { padding:8px; } .app { border-radius:15px; } header { padding:17px; } .header-note { display:none; }
-      main { grid-template-columns:1fr; } .stage { border-right:0; border-bottom:1px solid rgba(184,148,86,.28); min-height:auto; padding:13px; }
-      .scene { height:min(112vw,490px); } .panel { padding:20px; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24182b">
+<meta name="description" content="Романтическая интерактивная история Саши и Леры в Париже.">
+<title>Саша ❤️ Лера — Парижская история</title>
+<style>
+:root{color-scheme:light;--ink:#38283b;--pink:#ff78a2;--cream:#fff8ef}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:14px;background:radial-gradient(circle at 20% 0,#51334e,#21182c 60%,#171321);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+button{font:inherit}
+.game{width:min(1050px,100%);overflow:hidden;border:1px solid #fff8;border-radius:26px;background:var(--cream);box-shadow:0 25px 90px #09050c99}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;background:#fffaf4}
+.brand{font-weight:900;color:#713d61;font-size:clamp(18px,3vw,25px)}.brand small{display:block;color:#a18496;font-size:10px;letter-spacing:.08em}
+.top-actions{display:flex;gap:8px}.pill{border:1px solid #f1d8e2;border-radius:99px;background:#fff1f5;color:#8d4a69;padding:8px 12px;font-size:12px;font-weight:750;cursor:pointer}
+.progress{height:7px;background:#f3dfe5}.progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#ff80a8,#ffd37e);transition:width .5s}
+.scene{position:relative;min-height:450px;aspect-ratio:16/8.5;overflow:hidden;background:linear-gradient(#f6c6aa,#f9dfc1 53%,#d89b98 54%,#a66e7c);transition:background .8s}
+.scene.night{background:linear-gradient(#252849,#51436b 52%,#74516e 53%,#49364e)}
+.sun{position:absolute;top:10%;right:14%;width:92px;height:92px;border-radius:50%;background:#ffe9a7;box-shadow:0 0 70px 20px #ffe4a066;transition:.8s}
+.night .sun{width:62px;height:62px;background:#fff0c9;box-shadow:0 0 35px #fff0c988}
+.cloud{position:absolute;top:18%;left:13%;width:105px;height:24px;border-radius:30px;background:#fff8e9a8}.cloud:before,.cloud:after{content:"";position:absolute;top:-16px;left:18px;width:42px;height:42px;border-radius:50%;background:inherit}.cloud:after{left:54px;top:-9px}.night .cloud{opacity:.15}
+.stars{position:absolute;inset:0;opacity:0;pointer-events:none;transition:.7s}.night .stars{opacity:1}.star{position:absolute;color:#fff0bf;text-shadow:0 0 9px #fff1b7;animation:twinkle 2s infinite alternate}@keyframes twinkle{to{opacity:.25;transform:scale(.7)}}
+.city{position:absolute;bottom:21%;height:26%;width:100%;display:flex;align-items:end;justify-content:space-around;opacity:.92}
+.building{position:relative;width:9%;height:var(--h);background:#bb8584;clip-path:polygon(5% 10%,50% 0,95% 10%,95% 100%,5% 100%)}.night .building{background:#55445f}
+.building:after{content:"";position:absolute;inset:20% 18% 8%;background:repeating-linear-gradient(90deg,#ffe1a0 0 5px,transparent 5px 15px),repeating-linear-gradient(0deg,transparent 0 14px,#ffe1a0 14px 19px);opacity:.7}
+.tower{position:absolute;z-index:2;bottom:22%;left:50%;width:150px;height:270px;transform:translateX(-50%);filter:drop-shadow(0 4px 3px #4d344455)}
+.tower svg{width:100%;height:100%}.tower path,.tower line{fill:none;stroke:#795c60;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.night .tower path,.night .tower line{stroke:#e6c68f}
+.ground{position:absolute;bottom:0;width:100%;height:23%;background:linear-gradient(#bd8581,#78566e)}.night .ground{background:linear-gradient(#77566d,#352c49)}
+.path{position:absolute;bottom:0;left:36%;width:28%;height:23%;background:#d9b39a;clip-path:polygon(35% 0,65% 0,100% 100%,0 100%)}.night .path{background:#9b8290}
+.lamp{position:absolute;z-index:3;bottom:19%;left:12%;width:5px;height:100px;background:#49384b}.lamp:before{content:"";position:absolute;top:-10px;left:-9px;width:23px;height:24px;border:3px solid #49384b;border-radius:50% 50% 35% 35%;background:#ffe8a3;box-shadow:0 0 18px #ffe8a3}
+.bench{position:absolute;z-index:3;right:8%;bottom:18%;width:120px;height:11px;border-radius:5px;background:#70454b}.bench:before{content:"";position:absolute;top:8px;left:12px;width:8px;height:30px;background:#49384b;box-shadow:88px 0 #49384b}
+.couple{position:absolute;z-index:5;bottom:10%;left:50%;display:flex;align-items:flex-end;gap:12px;transform:translateX(-50%)}
+.person{position:relative;width:clamp(120px,17vw,160px);height:clamp(190px,29vw,245px);transform-origin:bottom center;transition:transform .7s}
+.hair{position:absolute;z-index:2;top:1%;left:16%;width:68%;height:38%;border-radius:48% 48% 35% 35%;background:#a77b51}
+.sasha .hair:after{content:"";position:absolute;inset:-3px 0 45%;border-radius:50% 50% 25% 25%;background:#b88b60;clip-path:polygon(0 50%,10% 12%,26% 25%,40% 0,55% 25%,70% 5%,100% 40%,95% 100%,0 100%)}
+.lera .hair{left:8%;width:84%;height:65%;border-radius:48% 48% 34% 34%;background:linear-gradient(90deg,#9d7042,#e0bd85 38%,#b58a54 72%,#d6b17c);box-shadow:-12px 58px 0 -3px #c29a65,12px 58px 0 -3px #b58a54}
+.face{position:absolute;z-index:3;top:8%;left:24%;width:53%;height:34%;border-radius:46% 46% 48% 48%;background:#f1c6a5;box-shadow:inset 0 -7px 0 #d99f86}.lera .face{top:9%;left:25%;width:51%}
+.eye{position:absolute;top:43%;width:5px;height:7px;border-radius:50%;background:#49343b}.eye:first-child{left:25%}.eye:nth-child(2){right:25%}
+.mouth{position:absolute;top:68%;left:40%;width:20%;height:7px;border-bottom:2px solid #a34f60;border-radius:50%}
+.glasses{position:absolute;z-index:4;top:36%;left:14%;width:72%;height:18%;border:2px solid #6d6268;border-radius:10px}
+.torso{position:absolute;bottom:0;left:8%;width:84%;height:60%;border-radius:35% 35% 10% 10%;background:#29242d}.lera .torso{left:10%;width:80%;height:51%;background:#aa5573}
+.arm{position:absolute;z-index:4;top:48%;width:16%;height:36%;border-radius:18px;background:#efc0a1;transform-origin:top}.arm.left{left:5%;transform:rotate(10deg)}.arm.right{right:5%;transform:rotate(-10deg)}
+.burger{position:absolute;z-index:8;top:52%;left:50%;font-size:36px;opacity:0;transform:translate(-50%,-50%);transition:.5s}
+.scene.feed .sasha{transform:translateX(15px) rotate(3deg)}.scene.feed .lera{transform:translateX(-8px)}.scene.feed .burger{opacity:1;left:58%;animation:offer 1.4s infinite alternate}
+.scene.hug .sasha,.scene.kiss .sasha{transform:translateX(28px) rotate(5deg)}.scene.hug .lera,.scene.kiss .lera{transform:translateX(-25px) rotate(-4deg)}
+@keyframes offer{to{transform:translate(-50%,-62%) rotate(8deg)}}
+.heart{position:absolute;z-index:10;font-size:24px;opacity:0;pointer-events:none}.hug .heart,.kiss .heart{animation:float 2.5s ease-out infinite}.heart.a{left:47%;top:34%}.heart.b{left:55%;top:25%;animation-delay:.7s!important}.heart.c{left:50%;top:17%;animation-delay:1.2s!important}
+@keyframes float{0%{opacity:0;transform:translateY(25px) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translateY(-95px) scale(1.3)}}
+.petals{position:absolute;inset:0;z-index:7;overflow:hidden;pointer-events:none}.petal{position:absolute;top:-24px;width:11px;height:17px;border-radius:80% 10% 80% 10%;background:#ff8eac;animation:fall linear infinite}.petal:nth-child(3n){background:#ffc0cc;width:8px;height:13px}.petal:nth-child(4n){background:#ed7198}
+@keyframes fall{to{transform:translate3d(80px,550px,0) rotate(650deg)}}
+.caption{position:absolute;z-index:9;left:50%;bottom:3%;transform:translateX(-50%);max-width:90%;border:1px solid white;border-radius:20px;padding:8px 16px;background:#fff8e9e8;color:#844866;font-size:13px;text-align:center;box-shadow:0 3px 14px #4d263322}
+.panel{display:grid;grid-template-columns:1fr minmax(250px,340px);gap:18px;align-items:center;padding:18px 20px;background:#fffaf4}
+.story h2{margin:0 0 7px;color:#783f61;font-size:clamp(19px,3vw,25px)}.story p{margin:0;color:#755e6b;line-height:1.55;font-size:15px;white-space:pre-line}
+.actions{display:flex;flex-direction:column;gap:9px}.choice,.mainbtn{border:0;border-radius:999px;padding:12px 15px;background:#ff78a2;color:white;font-size:14px;font-weight:750;cursor:pointer;box-shadow:0 4px 0 #d65b83;transition:transform .15s,filter .15s}.choice:hover,.mainbtn:hover{filter:brightness(1.06);transform:translateY(-2px)}
+.choice.secondary{background:#f0dfd8;color:#714d5e;box-shadow:0 4px 0 #d4b8b1}.choice:focus-visible,.pill:focus-visible,.mainbtn:focus-visible{outline:3px solid #8a4c73;outline-offset:3px}
+.footer{display:flex;justify-content:space-between;gap:8px;padding:0 20px 15px;background:#fffaf4;color:#a38b98;font-size:11px}
+.modal{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:18px;background:#130d20bb}.modal.show{display:flex}
+.card{width:min(450px,100%);padding:25px;border-radius:24px;background:#fff8ef;text-align:center;box-shadow:0 20px 80px #0008}.card h2{margin:0 0 8px;color:#783f61}.card p{color:#755e6b;line-height:1.5}.card .mainbtn{margin-top:8px;padding:12px 25px}
+@media(max-width:680px){body{display:block;padding:0;background:#24182b}.game{min-height:100vh;border-radius:0}.topbar{padding:12px}.scene{min-height:430px;aspect-ratio:4/5}.tower{height:230px;width:125px;bottom:25%}.couple{bottom:13%;gap:0}.person{width:135px;height:220px}.panel{grid-template-columns:1fr;padding:16px;gap:14px}.bench{right:1%;transform:scale(.75);transform-origin:right bottom}.caption{font-size:11px}.footer{padding:0 16px 14px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}
+</style>
 </head>
 <body>
-<div class="app">
-  <header>
-    <div><div class="eyebrow">Erbario interattivo · Toscana</div><h1>Тайна раскрытия лилии</h1></div>
-    <div class="header-note">БОТАНИЧЕСКАЯ ЛАБОРАТОРИЯ<br>ИССЛЕДОВАНИЕ № 06 · LEOPARD LILY</div>
+<main class="game">
+  <header class="topbar">
+    <div class="brand">Саша ❤️ Лера <small>МАЛЕНЬКАЯ ИСТОРИЯ В БОЛЬШОМ ПАРИЖЕ</small></div>
+    <div class="top-actions"><button class="pill" id="dayNight" type="button">🌙 Ночь</button></div>
   </header>
-  <main>
-    <section class="stage">
-      <div class="stage-top"><span class="stage-label">ЖИВОЙ ЭКСПОНАТ</span><span class="level" id="stageLevel">СТАДИЯ 1 / 6</span></div>
-      <div class="scene">
-        <div class="sun"></div><div class="horizon"></div><div class="arch"></div>
-        <svg id="flower" viewBox="0 0 800 600" role="img" aria-label="Леопардовая лилия в стадии раскрытия">
-          <defs>
-            <linearGradient id="petalGrad" x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0" stop-color="#b66a20"/><stop offset=".35" stop-color="#efa83f"/>
-              <stop offset=".78" stop-color="#ffd98c"/><stop offset="1" stop-color="#fff0cb"/>
-            </linearGradient>
-            <linearGradient id="innerGrad" x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0" stop-color="#a95d19"/><stop offset=".5" stop-color="#f6bd59"/><stop offset="1" stop-color="#fff0d1"/>
-            </linearGradient>
-            <pattern id="freckles" width="48" height="43" patternUnits="userSpaceOnUse">
-              <ellipse cx="12" cy="12" rx="3.3" ry="5" class="spots" transform="rotate(22 12 12)"/>
-              <ellipse cx="34" cy="25" rx="3" ry="4.5" class="spots" transform="rotate(-25 34 25)"/>
-              <circle cx="7" cy="35" r="2.4" class="spots"/><circle cx="42" cy="7" r="2" class="spots"/>
-            </pattern>
-            <path id="petalPath" d="M400 390 C350 333 304 242 329 151 C345 91 380 55 400 42 C420 55 455 91 471 151 C496 242 450 333 400 390Z"/>
-          </defs>
-          <path class="stem" d="M400 590 C405 510 394 455 400 385"/>
-          <path class="leaf" d="M397 520 C320 477 274 489 248 531 C309 527 360 535 397 520Z"/>
-          <path class="leaf" d="M402 483 C466 439 520 449 548 489 C492 479 448 488 402 483Z"/>
-          <g id="petals">
-            <g class="petal" data-angle="-112"><use href="#petalPath" fill="url(#petalGrad)" class="petal-shape"/><use href="#petalPath" fill="url(#freckles)"/><path class="petal-vein" d="M400 382 Q388 230 400 67"/></g>
-            <g class="petal" data-angle="-68"><use href="#petalPath" fill="url(#petalGrad)" class="petal-shape"/><use href="#petalPath" fill="url(#freckles)"/><path class="petal-vein" d="M400 382 Q412 230 400 67"/></g>
-            <g class="petal" data-angle="-38"><use href="#petalPath" fill="url(#innerGrad)" class="petal-shape"/><use href="#petalPath" fill="url(#freckles)"/><path class="petal-vein" d="M400 382 Q386 220 400 67"/></g>
-            <g class="petal" data-angle="38"><use href="#petalPath" fill="url(#innerGrad)" class="petal-shape"/><use href="#petalPath" fill="url(#freckles)"/><path class="petal-vein" d="M400 382 Q414 220 400 67"/></g>
-            <g class="petal" data-angle="68"><use href="#petalPath" fill="url(#petalGrad)" class="petal-shape"/><use href="#petalPath" fill="url(#freckles)"/><path class="petal-vein" d="M400 382 Q390 230 400 67"/></g>
-            <g class="petal" data-angle="112"><use href="#petalPath" fill="url(#petalGrad)" class="petal-shape"/><use href="#petalPath" fill="url(#freckles)"/><path class="petal-vein" d="M400 382 Q410 230 400 67"/></g>
-          </g>
-          <path d="M350 352 Q400 378 450 352 Q433 397 400 405 Q367 397 350 352Z" fill="#d58a32" stroke="#9e541c" stroke-width="2"/>
-          <g id="reproductive">
-            <g id="stamens" opacity="0">
-              <path class="stamen-line" d="M400 382 Q355 260 316 202"/><ellipse class="anther" cx="315" cy="198" rx="8" ry="13" transform="rotate(-25 315 198)"/>
-              <path class="stamen-line" d="M400 382 Q375 248 366 174"/><ellipse class="anther" cx="365" cy="171" rx="8" ry="13"/>
-              <path class="stamen-line" d="M400 382 Q390 240 397 155"/><ellipse class="anther" cx="398" cy="151" rx="8" ry="13"/>
-              <path class="stamen-line" d="M400 382 Q425 248 434 174"/><ellipse class="anther" cx="435" cy="171" rx="8" ry="13"/>
-              <path class="stamen-line" d="M400 382 Q445 260 484 202"/><ellipse class="anther" cx="485" cy="198" rx="8" ry="13" transform="rotate(25 485 198)"/>
-            </g>
-            <path class="pistil" d="M400 385 Q402 255 400 133"/><path class="pistil-tip" d="M400 133 C382 124 382 105 400 99 C418 105 418 124 400 133Z"/>
-          </g>
-        </svg>
-        <div class="scene-caption"><span>ЛЕОПАРДОВАЯ ЛИЛИЯ</span><span id="sceneStatus">БУТОН · 0%</span></div>
-      </div>
-    </section>
-    <aside class="panel">
-      <div class="eyebrow">Режим исследования</div>
-      <h2>Управляй цветением</h2>
-      <p class="intro">Передвигай ползунок и наблюдай, как бутон превращается в цветок. Каждая фаза открывает новую ботаническую заметку.</p>
-      <div class="progress-row"><div class="control-title">СТЕПЕНЬ РАСКРЫТИЯ</div><div class="percent" id="percentText">0%</div></div>
-      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-      <div class="control-title"><span>ПРОДВИГАЙ ЦВЕТЕНИЕ</span><span>0 — 100</span></div>
-      <input id="opening" type="range" min="0" max="100" step="1" value="0" aria-label="Степень раскрытия лилии">
-      <div class="range-ends"><span>Закрытый бутон</span><span>Полное цветение</span></div>
-      <div class="actions">
-        <button class="btn" id="playBtn" type="button">▶ Авто-раскрытие</button>
-        <button class="btn secondary" id="resetBtn" type="button">↺ Сначала</button>
-      </div>
-      <article class="phase-card" aria-live="polite">
-        <div class="phase-kicker" id="phaseNumber">ФАЗА 01 · ЗАРОЖДЕНИЕ</div>
-        <h3 id="phaseTitle">Плотный бутон</h3>
-        <p id="phaseDescription">Лепестки плотно сомкнуты и защищают внутренние части цветка.</p>
-        <div class="phase-facts">
-          <div class="fact"><b>ЧТО ПРОИСХОДИТ</b><span id="factChange">Доли околоцветника прилегают друг к другу.</span></div>
-          <div class="fact"><b>НА ЧТО СМОТРЕТЬ</b><span id="factLook">На форму бутона и окраску.</span></div>
-        </div>
-        <div class="phase-nav" id="phaseNav">
-          <button class="phase-dot active" aria-label="Фаза 1" data-value="0"></button>
-          <button class="phase-dot" aria-label="Фаза 2" data-value="20"></button>
-          <button class="phase-dot" aria-label="Фаза 3" data-value="40"></button>
-          <button class="phase-dot" aria-label="Фаза 4" data-value="60"></button>
-          <button class="phase-dot" aria-label="Фаза 5" data-value="80"></button>
-          <button class="phase-dot" aria-label="Фаза 6" data-value="100"></button>
-        </div>
-      </article>
-      <div class="journal"><div class="journal-title">ЗАПИСЬ ИССЛЕДОВАТЕЛЯ</div><div class="journal-text" id="journalText">Наблюдение начато. Измени раскрытие бутона.</div></div>
-    </aside>
-  </main>
-  <footer><span>HERBARIUM TOSCANO · DIGITAL FIELD NOTES</span><span>ИНТЕРАКТИВНАЯ МОДЕЛЬ РАСКРЫТИЯ</span></footer>
+  <div class="progress"><span id="progressBar"></span></div>
+  <section class="scene" id="scene" aria-label="Анимированная сцена Парижа">
+    <div class="sun"></div><div class="cloud"></div><div class="stars" id="stars"></div>
+    <div class="city" aria-hidden="true">
+      <div class="building" style="--h:100px"></div><div class="building" style="--h:130px"></div><div class="building" style="--h:90px"></div><div class="building" style="--h:120px"></div>
+      <div class="building" style="--h:105px"></div><div class="building" style="--h:140px"></div><div class="building" style="--h:100px"></div><div class="building" style="--h:125px"></div>
+    </div>
+    <div class="tower" aria-label="Эйфелева башня"><svg viewBox="0 0 170 320" role="img" aria-label="Эйфелева башня"><path d="M85 5L70 43 50 110 18 305M85 5l15 38 20 67 32 195M70 43h30M57 83h56M43 132h84M30 185h110M18 305h134M50 110l70 75m0-75-70 75m-20 0 122 120m-12-120L18 305M70 43l30 40m0-40L70 83M85 5V0"/></svg></div>
+    <div class="ground"></div><div class="path"></div><div class="lamp"></div><div class="bench"></div>
+    <div class="couple">
+      <div class="person sasha"><div class="hair"></div><div class="face"><i class="eye"></i><i class="eye"></i><i class="mouth"></i></div><div class="glasses"></div><div class="torso"></div><div class="arm left"></div><div class="arm right"></div></div>
+      <div class="person lera"><div class="hair"></div><div class="face"><i class="eye"></i><i class="eye"></i><i class="mouth"></i></div><div class="torso"></div><div class="arm left"></div><div class="arm right"></div></div>
+    </div>
+    <div class="burger" id="burger" aria-label="Чикенбургер">🍔</div>
+    <div class="heart a">💗</div><div class="heart b">💕</div><div class="heart c">💖</div>
+    <div class="petals" id="petals"></div><div class="caption" id="caption">Париж. Вечер. Начинается свидание…</div>
+  </section>
+  <section class="panel">
+    <div class="story"><h2 id="chapterTitle"></h2><p id="storyText"></p></div>
+    <div class="actions" id="actions"></div>
+  </section>
+  <footer class="footer"><span>Интерактивная романтическая история</span><span id="chapterCount"></span></footer>
+</main>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="card"><div style="font-size:42px" id="modalEmoji">💗</div><h2 id="modalTitle">Счастливый вечер</h2><p id="modalText"></p><button class="mainbtn" id="modalButton" type="button">Сыграть ещё раз</button></div>
 </div>
 <script>
-const phases = [
-  {min:0,max:9,name:"Плотный бутон",tag:"ЗАРОЖДЕНИЕ",desc:"Лепестки ещё плотно сомкнуты и защищают внутренние части цветка.",change:"Доли околоцветника тесно прилегают друг к другу.",look:"На вытянутую форму и первые пятна.",journal:"Бутон закрыт: внутренние органы цветка надёжно защищены."},
-  {min:10,max:29,name:"Набухание бутона",tag:"ПОДГОТОВКА",desc:"Бутон увеличивается, а кончики долей начинают отходить друг от друга.",change:"У основания доли остаются соединёнными.",look:"На просветы между верхушками долей.",journal:"Появилось первое движение: бутон готовится раскрыться."},
-  {min:30,max:49,name:"Первые просветы",tag:"НАЧАЛО РАСКРЫТИЯ",desc:"Верхние части долей расходятся веером. Становится видна внутренняя окраска.",change:"Доли изгибаются наружу от общей точки основания.",look:"На симметрию шести долей.",journal:"Лилия раскрывает венчик постепенно."},
-  {min:50,max:69,name:"Полураскрытый цветок",tag:"АКТИВНОЕ ЦВЕТЕНИЕ",desc:"Цветок заметно раскрыт; тычинки и пестик становятся различимы.",change:"Доли отгибаются наружу, органы цветка обнажаются.",look:"На пыльники и центральный пестик.",journal:"Открылись репродуктивные органы цветка."},
-  {min:70,max:89,name:"Почти полное цветение",tag:"РАЗВОРОТ ДОЛЕЙ",desc:"Доли широко отогнуты, а кончики могут слегка загибаться назад.",change:"Доли формируют звездообразный силуэт.",look:"На пятнистый рисунок и выступающие пыльники.",journal:"Цветок почти достиг максимального раскрытия."},
-  {min:90,max:100,name:"Полное цветение",tag:"ЗРЕЛЫЙ ЦВЕТОК",desc:"Цветок полностью открыт: видны шесть долей, тычинки и пестик.",change:"Доли максимально развернуты у общего основания.",look:"На околоцветник, пыльники и рыльце.",journal:"Полное раскрытие! Строение цветка видно целиком."}
+"use strict";
+const chapters=[
+ {title:"Глава 1. Встреча у Эйфелевой башни",story:"Саша и Лера встретились на площади рядом с Эйфелевой башней. Вечернее небо окрашено в розовые оттенки. Саша немного волнуется, но очень рад видеть Леру.",caption:"Париж. Вечер начинается…",choices:[["Улыбнуться Лере 😊","smile"],["Сказать комплимент 🌷","compliment"]]},
+ {title:"Глава 2. Прогулка по Парижу",story:"Они идут рядом по красивым улочкам Парижа. Вокруг загораются фонари, а ветер слегка колышет длинные волосы Леры. Впереди виднеется уютное кафе.",caption:"Два шага рядом — и целый Париж впереди",choices:[["Предложить перекусить 🍔","food"],["Сделать памятное фото 📸","photo"]]},
+ {title:"Глава 3. Чикенбургер для Леры",story:"Саша возвращается с двумя чикенбургерами. Он бережно протягивает один Лере: «Я взял тебе чикенбургер. Попробуешь?»",caption:"Сюрприз от Саши: чикенбургер 🍔",choices:[["Покормить Леру чикенбургером 🍔","feed"],["Разделить чикенбургер пополам 💛","share"]]},
+ {title:"Глава 4. Тёплые объятия",story:"Лера улыбается и благодарит Сашу. Они подходят ближе и обнимаются. Над ними медленно кружатся розовые лепестки.",caption:"Самое главное — быть рядом",choices:[["Обнять крепче 💗","hug"],["Посмотреть на огни Парижа ✨","stars"]]},
+ {title:"Глава 5. Поцелуй под огнями",story:"Под сиянием Эйфелевой башни Саша и Лера делятся нежным романтическим моментом. Это доброе и счастливое воспоминание их парижского приключения.",caption:"Саша ❤️ Лера",choices:[["Выбрать романтический финал 💋","romantic"],["Закончить вечер прогулкой 🌙","walkEnd"]]}
 ];
-const slider=document.getElementById("opening");
-const petals=[...document.querySelectorAll(".petal")];
-const $=(id)=>document.getElementById(id);
-let timer=null;
-
-function update() {
-  const v=+slider.value, p=v/100;
-  $("percentText").textContent=v+"%";
-  $("progressFill").style.width=v+"%";
-  $("sceneStatus").textContent=(v===100?"ПОЛНОЕ ЦВЕТЕНИЕ":v===0?"БУТОН":"РАСКРЫТИЕ")+" · "+v+"%";
-  petals.forEach((el)=>{
-    const angle=+el.dataset.angle;
-    const rotation=angle*p*.82;
-    el.style.transform=`rotate(${rotation}deg) translateY(${p*28}px) scale(${.36+p*.64},${.78+p*.22})`;
-    el.style.opacity=String(.92+p*.08);
-  });
-  $("stamens").style.opacity=String(Math.max(0,Math.min(1,(v-18)/42)));
-  $("reproductive").style.transformOrigin="400px 382px";
-  $("reproductive").style.transform=`translateY(${(1-p)*35}px) scale(${.68+p*.32})`;
-  const idx=phases.findIndex(x=>v>=x.min&&v<=x.max);
-  const ph=phases[idx<0?5:idx];
-  $("phaseNumber").textContent=`ФАЗА 0${idx+1} · ${ph.tag}`;
-  $("phaseTitle").textContent=ph.name;
-  $("phaseDescription").textContent=ph.desc;
-  $("factChange").textContent=ph.change;
-  $("factLook").textContent=ph.look;
-  $("journalText").textContent=ph.journal;
-  $("stageLevel").textContent=`СТАДИЯ ${idx+1} / 6`;
-  document.querySelectorAll(".phase-dot").forEach((b,i)=>b.classList.toggle("active",i===idx));
+const responses={
+ smile:["Саша: «Я так рад, что мы здесь вместе!» Лера улыбается в ответ.","idle"],
+ compliment:["Саша: «Ты сегодня очень красиво выглядишь, Лера». Лера смущённо улыбается.","idle"],
+ food:["Лера: «Давай! Я уже проголодалась». Саша: «Тогда у меня есть идея!»","idle"],
+ photo:["Они делают памятное фото на фоне Эйфелевой башни. Лера смеётся, а Саша улыбается.","idle"],
+ feed:["Саша осторожно подносит Лере чикенбургер. Лера пробует и улыбается: «М-м, вкусно! Спасибо!»","feed"],
+ share:["Они делят чикенбургер пополам и смеются. Даже маленький перекус становится особенным.","feed"],
+ hug:["Саша и Лера обнимаются. Розовые лепестки кружатся вокруг них.","hug"],
+ stars:["Они смотрят на сияющую башню и загадывают желания. Вечер такой красивый!","idle"],
+ romantic:["Под мягким светом фонарей Саша и Лера нежно целуются. Парижский вечер становится их любимым воспоминанием.","kiss"],
+ walkEnd:["Они держатся за руки и продолжают прогулку по вечернему Парижу. Впереди ещё много счастливых дней.","walk"]
+};
+const $=id=>document.getElementById(id);
+let chapter=0,locked=false,night=false;
+function decorate(){
+ for(let i=0;i<48;i++){const s=document.createElement("span");s.className="star";s.textContent=i%3===0?"✦":"·";s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*48}%;font-size:${8+Math.random()*13}px;animation-delay:${Math.random()*2}s`;$("stars").append(s)}
+ for(let i=0;i<24;i++){const p=document.createElement("span");p.className="petal";p.style.cssText=`left:${Math.random()*100}%;animation-duration:${7+Math.random()*9}s;animation-delay:${-Math.random()*14}s;opacity:${.45+Math.random()*.5}`;$("petals").append(p)}
 }
-function stop() {
-  if(timer){ clearInterval(timer); timer=null; }
-  $("playBtn").textContent="▶ Авто-раскрытие";
+function mood(name){$("scene").classList.remove("feed","hug","kiss");if(["feed","hug","kiss"].includes(name))$("scene").classList.add(name)}
+function render(){
+ const c=chapters[chapter];locked=false;$("chapterTitle").textContent=c.title;$("storyText").textContent=c.story;$("caption").textContent=c.caption;$("chapterCount").textContent=`Глава ${chapter+1} из ${chapters.length}`;$("progressBar").style.width=`${chapter/(chapters.length-1)*100}%`;mood("idle");$("actions").replaceChildren();
+ c.choices.forEach(([label,action])=>{const b=document.createElement("button");b.className="choice";b.type="button";b.textContent=label;b.addEventListener("click",()=>choose(action));$("actions").append(b)});
 }
-slider.addEventListener("input",update);
-document.querySelectorAll(".phase-dot").forEach(b=>b.addEventListener("click",()=>{slider.value=b.dataset.value;update();}));
-$("resetBtn").addEventListener("click",()=>{stop();slider.value=0;update();});
-$("playBtn").addEventListener("click",()=>{
-  if(timer){stop();return;}
-  if(+slider.value>=100)slider.value=0;
-  $("playBtn").textContent="Ⅱ Пауза";
-  timer=setInterval(()=>{
-    const n=+slider.value;
-    if(n>=100){stop();return;}
-    slider.value=Math.min(100,n+1);
-    update();
-    if(+slider.value===100)stop();
-  },95);
-});
-window.addEventListener("keydown",(event)=>{
-  if(event.key==="ArrowRight"||event.key==="ArrowUp"){event.preventDefault();slider.value=Math.min(100,+slider.value+5);update();}
-  if(event.key==="ArrowLeft"||event.key==="ArrowDown"){event.preventDefault();slider.value=Math.max(0,+slider.value-5);update();}
-});
-update();
+function choose(action){
+ if(locked)return;const response=responses[action];if(!response)return;locked=true;$("storyText").textContent=response[0];mood(response[1]);
+ const captions={feed:"🍔 Чикенбургер — вкусный сюрприз от Саши!",share:"🍔 Чикенбургер на двоих 💛",hug:"💗 Тёплые объятия под розовыми лепестками",romantic:"Саша ❤️ Лера — романтика Парижа",walkEnd:"Держась за руки, навстречу новым приключениям 🌙"};if(captions[action])$("caption").textContent=captions[action];
+ $("actions").replaceChildren();
+ const next=document.createElement("button");next.className="choice";next.type="button";next.textContent=chapter===chapters.length-1?"Посмотреть финал ✨":"Продолжить историю →";next.addEventListener("click",()=>chapter===chapters.length-1?ending(action):(chapter++,render()));$("actions").append(next);
+ const again=document.createElement("button");again.className="choice secondary";again.type="button";again.textContent="Повторить главу ↻";again.addEventListener("click",render);$("actions").append(again);
+}
+function ending(action){const romantic=action==="romantic";$("modalEmoji").textContent=romantic?"💗":"🌙";$("modalTitle").textContent=romantic?"Романтический финал!":"Вечерняя прогулка";$("modalText").textContent=romantic?"Саша и Лера провели чудесный вечер в Париже. Они будут вспоминать огни Эйфелевой башни, вкусный чикенбургер и этот нежный момент. Конец… или начало новой истории?":"Саша и Лера гуляют по вечернему Парижу, держатся за руки и строят планы на новые приключения. Их история продолжается!";$("modal").classList.add("show")}
+function restart(){$("modal").classList.remove("show");chapter=0;night=false;$("scene").classList.remove("night");$("dayNight").textContent="🌙 Ночь";render()}
+$("dayNight").addEventListener("click",()=>{night=!night;$("scene").classList.toggle("night",night);$("dayNight").textContent=night?"☀️ День":"🌙 Ночь"});
+$("modalButton").addEventListener("click",restart);decorate();render();
 </script>
 </body>
 </html>
