@@ -18,6 +18,25 @@ button{font:inherit}
 .progress{height:7px;background:#f3dfe5}.progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#ff80a8,#ffd37e);transition:width .5s}
 .scene{position:relative;min-height:450px;aspect-ratio:16/8.5;overflow:hidden;background:linear-gradient(#f6c6aa,#f9dfc1 53%,#d89b98 54%,#a66e7c);transition:background .8s}
 .scene.night{background:linear-gradient(#252849,#51436b 52%,#74516e 53%,#49364e)}
+.scene.place-street{background:linear-gradient(#f7c7ae 0%,#ffe4c5 50%,#bc8b92 51%,#795b73 100%)}
+.scene.place-cafe{background:linear-gradient(#f6bd9f 0%,#f3d0a8 47%,#874e60 48%,#402c49 100%)}
+.scene.place-river{background:linear-gradient(#fac6ac 0%,#ffe4c0 49%,#7796a1 50%,#426477 100%)}
+.scene.place-garden{background:linear-gradient(#f7c7ae 0%,#ffe1bb 48%,#758759 49%,#384d45 100%)}
+.scene.place-louvre{background:linear-gradient(#e9b69f 0%,#f4d0b1 52%,#9f6b70 53%,#554252 100%)}
+.scene.place-bridge{background:linear-gradient(#f2a99e 0%,#dd9baa 45%,#655673 46%,#302b4b 100%)}
+.scene.place-square{background:linear-gradient(#efb2ab 0%,#f4d6bd 48%,#b7898e 49%,#67516b 100%)}
+.scene.place-market{background:linear-gradient(#f7c39e 0%,#ffe2b7 48%,#b77a65 49%,#62404a 100%)}
+.scene.place-finale{background:linear-gradient(#302d59 0%,#65527c 48%,#85627c 49%,#392d4b 100%)}
+.scene.place-river .path{left:0;width:100%;height:25%;clip-path:none;background:repeating-linear-gradient(176deg,#7295a0 0 11px,#a4bac0 12px 14px,#648692 15px 26px)}
+.scene.place-cafe .tower,.scene.place-river .tower,.scene.place-garden .tower,.scene.place-louvre .tower,.scene.place-market .tower{opacity:.34;transform:translateX(-50%) scale(.78);transform-origin:bottom}
+.scene.place-cafe .bench{right:50%;bottom:22%;width:100px;height:58px;transform:translateX(50%);border-radius:48% 48% 8px 8px;background:#a65b58}
+.scene.place-cafe .bench:before{display:none}
+.scene.place-garden .ground{background:linear-gradient(#7a9768,#3b5848)}
+.scene.place-garden .path{background:#d6bb92}
+.scene.place-louvre .tower{opacity:.2}
+.scene.place-bridge .tower{filter:drop-shadow(0 0 10px #ffe4a0)}
+.scene.place-market .building{background:#d18b66}
+.location-tag{position:absolute;z-index:9;top:14px;left:14px;padding:7px 12px;border:1px solid #fff9;border-radius:20px;background:#fff8e9dc;color:#844866;font-size:11px;font-weight:750;box-shadow:0 3px 14px #4d263322}
 .sun{position:absolute;top:10%;right:14%;width:92px;height:92px;border-radius:50%;background:#ffe9a7;box-shadow:0 0 70px 20px #ffe4a066;transition:.8s}
 .night .sun{width:62px;height:62px;background:#fff0c9;box-shadow:0 0 35px #fff0c988}
 .cloud{position:absolute;top:18%;left:13%;width:105px;height:24px;border-radius:30px;background:#fff8e9a8}.cloud:before,.cloud:after{content:"";position:absolute;top:-16px;left:18px;width:42px;height:42px;border-radius:50%;background:inherit}.cloud:after{left:54px;top:-9px}.night .cloud{opacity:.15}
@@ -84,7 +103,7 @@ button{font:inherit}
     </div>
     <div class="burger" id="burger" aria-label="Чикенбургер">🍔</div>
     <div class="heart a">💗</div><div class="heart b">💕</div><div class="heart c">💖</div>
-    <div class="petals" id="petals"></div><div class="caption" id="caption">Париж. Вечер. Начинается свидание…</div>
+    <div class="petals" id="petals"></div><div class="location-tag" id="locationTag">Площадь Трокадеро</div><div class="caption" id="caption">Париж. Вечер. Начинается свидание…</div>
   </section>
   <section class="panel">
     <div class="story"><h2 id="chapterTitle"></h2><p id="storyText"></p></div>
@@ -98,19 +117,34 @@ button{font:inherit}
 <script>
 "use strict";
 const chapters=[
- {title:"Глава 1. Встреча у Эйфелевой башни",story:"Саша и Лера встретились на площади рядом с Эйфелевой башней. Вечернее небо окрашено в розовые оттенки. Саша немного волнуется, но очень рад видеть Леру.",caption:"Париж. Вечер начинается…",choices:[["Улыбнуться Лере 😊","smile"],["Сказать комплимент 🌷","compliment"]]},
- {title:"Глава 2. Прогулка по Парижу",story:"Они идут рядом по красивым улочкам Парижа. Вокруг загораются фонари, а ветер слегка колышет длинные волосы Леры. Впереди виднеется уютное кафе.",caption:"Два шага рядом — и целый Париж впереди",choices:[["Предложить перекусить 🍔","food"],["Сделать памятное фото 📸","photo"]]},
- {title:"Глава 3. Чикенбургер для Леры",story:"Саша возвращается с двумя чикенбургерами. Он бережно протягивает один Лере: «Я взял тебе чикенбургер. Попробуешь?»",caption:"Сюрприз от Саши: чикенбургер 🍔",choices:[["Покормить Леру чикенбургером 🍔","feed"],["Разделить чикенбургер пополам 💛","share"]]},
- {title:"Глава 4. Тёплые объятия",story:"Лера улыбается и благодарит Сашу. Они подходят ближе и обнимаются. Над ними медленно кружатся розовые лепестки.",caption:"Самое главное — быть рядом",choices:[["Обнять крепче 💗","hug"],["Посмотреть на огни Парижа ✨","stars"]]},
- {title:"Глава 5. Поцелуй под огнями",story:"Под сиянием Эйфелевой башни Саша и Лера делятся нежным романтическим моментом. Это доброе и счастливое воспоминание их парижского приключения.",caption:"Саша ❤️ Лера",choices:[["Выбрать романтический финал 💋","romantic"],["Закончить вечер прогулкой 🌙","walkEnd"]]}
+ {title:"Глава 1. Встреча у Эйфелевой башни",place:"place-trocadero",placeName:"Площадь Трокадеро",story:"Саша и Лера встретились на площади рядом с Эйфелевой башней. Вечернее небо окрашено в розовые оттенки. Саша немного волнуется, но очень рад видеть Леру.",caption:"Париж. Вечер начинается…",choices:[["Улыбнуться Лере 😊","smile"],["Сказать комплимент 🌷","compliment"]]},
+ {title:"Глава 2. Парижские улочки",place:"place-street",placeName:"Улочки Монмартра",story:"Они неспешно идут по старинным улочкам. Из открытых окон доносится музыка, а на стенах домов пляшут золотистые отблески фонарей.",caption:"Два шага рядом — и целый Париж впереди",choices:[["Заглянуть в книжную лавку 📚","bookshop"],["Сфотографироваться вместе 📸","photo"]]},
+ {title:"Глава 3. Чикенбургер для Леры",place:"place-cafe",placeName:"Уютное кафе",story:"После прогулки Саша находит уютное кафе и заказывает два чикенбургера. Он протягивает один Лере: «Я взял тебе. Попробуешь?»",caption:"Сюрприз от Саши: чикенбургер 🍔",choices:[["Поделиться чикенбургером 🍔","feed"],["Разделить его пополам 💛","share"]]},
+ {title:"Глава 4. Прогулка у Сены",place:"place-river",placeName:"Набережная Сены",story:"Они выходят к Сене. По воде скользят прогулочные кораблики, а набережная отражает последние персиковые полосы заката.",caption:"Река хранит вечерние огни",choices:[["Понаблюдать за корабликами 🚤","boats"],["Загадать желание у воды ✨","wish"]]},
+ {title:"Глава 5. Сад цветов",place:"place-garden",placeName:"Сад Тюильри",story:"В тихом саду цветут розы и шуршат листья каштанов. Лера останавливается у клумбы, а Саша замечает, как красиво вокруг.",caption:"Маленький сад посреди большого города",choices:[["Подарить Лере розу 🌹","rose"],["Присесть рядом на скамейку 🌿","bench"]]},
+ {title:"Глава 6. Встреча с искусством",place:"place-louvre",placeName:"Двор Лувра",story:"Вечер приводит их во двор Лувра. Стеклянная пирамида сияет в сумерках, и каждый её уголок кажется частью сказки.",caption:"Искусство и огни старого Парижа",choices:[["Рассмотреть пирамиду 🔺","pyramid"],["Придумать историю о картине 🖼️","painting"]]},
+ {title:"Глава 7. Мост в огнях",place:"place-bridge",placeName:"Мост Александра III",story:"На мосту зажигаются фонари. Саша и Лера останавливаются, чтобы полюбоваться золотыми огнями и огнями лодок далеко внизу.",caption:"Ночь становится всё красивее",choices:[["Потанцевать под уличную музыку 🎶","dance"],["Сделать общее желание 💫","togetherWish"]]},
+ {title:"Глава 8. Сладкая остановка",place:"place-market",placeName:"Парижская кондитерская",story:"По дороге они находят маленькую кондитерскую с пирожными в витрине. Внутри пахнет ванилью и свежей выпечкой.",caption:"Сладкая пауза для двоих 🍰",choices:[["Выбрать клубничный десерт 🍓","strawberry"],["Взять эклеры на двоих 🍮","eclairs"]]},
+ {title:"Глава 9. Последняя прогулка",place:"place-square",placeName:"Площадь у башни",story:"Они возвращаются к Эйфелевой башне. Небо стало глубоким синим, вокруг мерцают окна, а лепестки кружатся на лёгком ветру.",caption:"Вечер подходит к финалу",choices:[["Обняться под огнями 💗","hug"],["Ещё немного погулять 🌙","stars"]]},
+ {title:"Глава 10. Парижское обещание",place:"place-finale",placeName:"Эйфелева башня ночью",story:"Башня сияет над ночным Парижем. Саша и Лера вспоминают весь день: прогулки, смешные истории, вкусный чикенбургер и маленькие открытия.",caption:"Саша ❤️ Лера — продолжение следует",choices:[["Выбрать романтический финал 💋","romantic"],["Продолжить прогулку вместе 🌙","walkEnd"]]}
 ];
 const responses={
  smile:["Саша: «Я так рад, что мы здесь вместе!» Лера улыбается в ответ.","idle"],
  compliment:["Саша: «Ты сегодня очень красиво выглядишь, Лера». Лера смущённо улыбается.","idle"],
- food:["Лера: «Давай! Я уже проголодалась». Саша: «Тогда у меня есть идея!»","idle"],
+ bookshop:["Они заглядывают в крошечную книжную лавку. Лера находит открытку с видом Парижа — и Саша покупает её на память.","idle"],
  photo:["Они делают памятное фото на фоне Эйфелевой башни. Лера смеётся, а Саша улыбается.","idle"],
  feed:["Саша осторожно подносит Лере чикенбургер. Лера пробует и улыбается: «М-м, вкусно! Спасибо!»","feed"],
  share:["Они делят чикенбургер пополам и смеются. Даже маленький перекус становится особенным.","feed"],
+ boats:["Они считают кораблики и придумывают, куда отправился каждый из них. Лера выбирает Венецию, Саша — далёкий остров.","idle"],
+ wish:["Они загадывают желания у воды. Саша никому не говорит своё, но улыбается Лере.","hug"],
+ rose:["Саша дарит Лере розу. Она благодарит его, и они продолжают путь, бережно неся цветок.","hug"],
+ bench:["Они присаживаются на скамейку и делятся впечатлениями. Спешить совсем не хочется.","idle"],
+ pyramid:["Они рассматривают, как огни отражаются в стеклянных гранях пирамиды. Лера делает красивый снимок.","idle"],
+ painting:["Они придумывают забавную историю о героях картины и смеются, будто давно знакомы с ними.","idle"],
+ dance:["Под уличную мелодию они кружатся прямо на мосту. Лера смеётся, а прохожие улыбаются им вслед.","hug"],
+ togetherWish:["Они загадывают одно общее желание и обещают однажды снова приехать в Париж.","hug"],
+ strawberry:["Они выбирают клубничное пирожное и делят его на двоих. Сладкий вкус напоминает лето.","idle"],
+ eclairs:["Саша и Лера выбирают по эклеру и спорят, какой вкус лучше. В итоге оба называют любимым этот вечер.","idle"],
  hug:["Саша и Лера обнимаются. Розовые лепестки кружатся вокруг них.","hug"],
  stars:["Они смотрят на сияющую башню и загадывают желания. Вечер такой красивый!","idle"],
  romantic:["Под мягким светом фонарей Саша и Лера нежно целуются. Парижский вечер становится их любимым воспоминанием.","kiss"],
@@ -118,13 +152,14 @@ const responses={
 };
 const $=id=>document.getElementById(id);
 let chapter=0,locked=false,night=false;
+const placeClasses=["place-trocadero","place-street","place-cafe","place-river","place-garden","place-louvre","place-bridge","place-market","place-square","place-finale"];
 function decorate(){
  for(let i=0;i<48;i++){const s=document.createElement("span");s.className="star";s.textContent=i%3===0?"✦":"·";s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*48}%;font-size:${8+Math.random()*13}px;animation-delay:${Math.random()*2}s`;$("stars").append(s)}
  for(let i=0;i<24;i++){const p=document.createElement("span");p.className="petal";p.style.cssText=`left:${Math.random()*100}%;animation-duration:${7+Math.random()*9}s;animation-delay:${-Math.random()*14}s;opacity:${.45+Math.random()*.5}`;$("petals").append(p)}
 }
 function mood(name){$("scene").classList.remove("feed","hug","kiss");if(["feed","hug","kiss"].includes(name))$("scene").classList.add(name)}
 function render(){
- const c=chapters[chapter];locked=false;$("chapterTitle").textContent=c.title;$("storyText").textContent=c.story;$("caption").textContent=c.caption;$("chapterCount").textContent=`Глава ${chapter+1} из ${chapters.length}`;$("progressBar").style.width=`${chapter/(chapters.length-1)*100}%`;mood("idle");$("actions").replaceChildren();
+ const c=chapters[chapter];locked=false;$("chapterTitle").textContent=c.title;$("storyText").textContent=c.story;$("caption").textContent=c.caption;$("locationTag").textContent=c.placeName;$("chapterCount").textContent=`Глава ${chapter+1} из ${chapters.length}`;$("progressBar").style.width=`${chapter/(chapters.length-1)*100}%`;$("scene").classList.remove(...placeClasses);$("scene").classList.add(c.place);mood("idle");$("actions").replaceChildren();
  c.choices.forEach(([label,action])=>{const b=document.createElement("button");b.className="choice";b.type="button";b.textContent=label;b.addEventListener("click",()=>choose(action));$("actions").append(b)});
 }
 function choose(action){
